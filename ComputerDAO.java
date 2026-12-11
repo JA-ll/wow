@@ -2,17 +2,16 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CustomerDAO extends BaseDAO<Customer> {
+public class ComputerDAO extends BaseDAO<Computer> {
 
-    @Override
-    public List<Customer> findAll() throws SQLException {
-        List<Customer> list = new ArrayList<>();
+    private List<Computer> query(String sql) throws SQLException {
+        List<Computer> list = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement pst = conn.prepareStatement("SELECT * FROM customers ORDER BY full_name");
+             PreparedStatement pst = conn.prepareStatement(sql);
              ResultSet rs = pst.executeQuery()) {
             while (rs.next()) {
-                Customer c = new Customer(rs.getString("customer_code"),
-                        rs.getString("full_name"), rs.getString("contact_no"));
+                Computer c = new Computer(rs.getString("unit_name"), rs.getString("specs"),
+                        rs.getDouble("hourly_rate"), rs.getString("status"));
                 c.setId(rs.getInt("id"));
                 list.add(c);
             }
@@ -21,26 +20,37 @@ public class CustomerDAO extends BaseDAO<Customer> {
     }
 
     @Override
-    public void insert(Customer c) throws SQLException {
-        String sql = "INSERT INTO customers (customer_code, full_name, contact_no) VALUES (?,?,?)";
+    public List<Computer> findAll() throws SQLException {
+        return query("SELECT * FROM computer_units ORDER BY unit_name");
+    }
+
+    public List<Computer> findAvailable() throws SQLException {
+        return query("SELECT * FROM computer_units WHERE status='AVAILABLE' ORDER BY unit_name");
+    }
+
+    @Override
+    public void insert(Computer c) throws SQLException {
+        String sql = "INSERT INTO computer_units (unit_name, specs, hourly_rate, status) VALUES (?,?,?,?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement pst = conn.prepareStatement(sql)) {
-            pst.setString(1, c.getCustomerCode());
-            pst.setString(2, c.getFullName());
-            pst.setString(3, c.getContactNo());
+            pst.setString(1, c.getUnitName());
+            pst.setString(2, c.getSpecs());
+            pst.setDouble(3, c.getHourlyRate());
+            pst.setString(4, c.getStatus());
             pst.executeUpdate();
         }
     }
 
     @Override
-    public void update(Customer c) throws SQLException {
-        String sql = "UPDATE customers SET customer_code=?, full_name=?, contact_no=? WHERE id=?";
+    public void update(Computer c) throws SQLException {
+        String sql = "UPDATE computer_units SET unit_name=?, specs=?, hourly_rate=?, status=? WHERE id=?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement pst = conn.prepareStatement(sql)) {
-            pst.setString(1, c.getCustomerCode());
-            pst.setString(2, c.getFullName());
-            pst.setString(3, c.getContactNo());
-            pst.setInt(4, c.getId());
+            pst.setString(1, c.getUnitName());
+            pst.setString(2, c.getSpecs());
+            pst.setDouble(3, c.getHourlyRate());
+            pst.setString(4, c.getStatus());
+            pst.setInt(5, c.getId());
             pst.executeUpdate();
         }
     }
@@ -48,7 +58,7 @@ public class CustomerDAO extends BaseDAO<Customer> {
     @Override
     public void delete(int id) throws SQLException {
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement pst = conn.prepareStatement("DELETE FROM customers WHERE id=?")) {
+             PreparedStatement pst = conn.prepareStatement("DELETE FROM computer_units WHERE id=?")) {
             pst.setInt(1, id);
             pst.executeUpdate();
         }
