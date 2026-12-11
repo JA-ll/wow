@@ -7,7 +7,7 @@ public class ComputerPanel extends JPanel implements Refreshable {
     private final ComputerDAO dao = new ComputerDAO();
     private final DefaultTableModel model = Ui.model("ID", "Unit Name", "Specs", "Rate/Hour", "Status");
     private final JTable table = new JTable(model);
-    private final JTextField txtName = new JTextField(😎, txtSpecs = new JTextField(18),
+    private final JTextField txtName = new JTextField(18), txtSpecs = new JTextField(18),
                              txtRate = new JTextField(6);
     private final JComboBox<String> cbStatus =
             new JComboBox<>(new String[]{"AVAILABLE", "MAINTENANCE", "IN_USE"});

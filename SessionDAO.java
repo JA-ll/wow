@@ -18,7 +18,7 @@ public class SessionDAO extends BaseDAO<Session> {
             while (rs.next()) {
                 list.add(new Session(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getString(4),
                         rs.getString(5), rs.getTimestamp(6), rs.getTimestamp(7),
-                        rs.getInt(😎, rs.getDouble(9), rs.getString(10)));
+                        rs.getInt(8), rs.getDouble(9), rs.getString(10)));
             }
         }
         return list;
